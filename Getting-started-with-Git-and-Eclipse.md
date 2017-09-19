@@ -1,7 +1,7 @@
 We strongly recommend using this method as main method to get the most recent source code. In this page we will provide all the instructions necessary to clone Ardor3d on eclipse.
 
 
-##The Steps
+## The Steps
 
 ### Prerequisites
 
