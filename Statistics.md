@@ -1,4 +1,4 @@
-Enable Statistics
+### Enable Statistics
 
 To enable statistics in Ardor3D you need to set the **ardor3d.stats** system property to a non-null value. For example:
 
