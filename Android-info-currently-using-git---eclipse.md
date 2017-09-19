@@ -1,9 +1,6 @@
-##Getting Started with Android and Ardor3D
+## Getting Started with Android and Ardor3D
 
 (**NOTE:** Needs to be expanded. Placeholder only for now.)
-Most recent alpha build
-
-Download the most recent android build [here](http://www.ardor3d.com/download/ardor3d-android.jar).
 
 GIT Head version
 
