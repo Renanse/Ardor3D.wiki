@@ -1,5 +1,16 @@
-## Current Issues on Android:
-Issues are usually documented in our [community forums](http://ardor3d.com/forums) our in the [issues page at github](https://github.com/Renanse/Ardor3D/issues).
+## Getting Started with Android and Ardor3D
+
+The Ardor3D android code can be found in the following GIT/SVN repository link:
+
+<https://github.com/Renanse/ardor3d-android>
+
+There are two projects under trunk; 
+* ardor3d-android 
+* ardor3d-example-android. 
+
+Both are self contained, with jars checked in for all dependencies and eclipse project files. In eclipse you should be able to import each as a new project, either by downloading it as a zip file (and import the content), or by checking out the projects as GIT/SVN using the address above.
+
+Once that is all done select your android build project target on the ardor projects and you are good to go.
 
 ## Android game design links:
 
