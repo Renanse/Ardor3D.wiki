@@ -10,4 +10,4 @@ Load the latest [Netbeans version](http://www.netbeans.org/) and install it.
 4. Select all projects that Netbeans has found and let it open them
 5. Right click on the Ardor 3D project and click **Build**; this extracts some native libraries and gets you ready to start
 
-That's it! Now head over to [Your First Steps](Your First Steps) and run some examples.
+That's it! Now head over to [[Your First Steps]] and run some examples.
