@@ -19,7 +19,3 @@ Once that is all done select your android build project target on the ardor proj
 * [Why the emulator doesn't accurately represent on device performance.](https://groups.google.com/group/replica-island-coding-community/browse_thread/thread/4b9dbb9a177c1cf5)
 * [replicaisland](http://code.google.com/p/replicaisland/) an open source side-scrolling Android game.
 
-## Android on the Ardor3D forums:
-
-* [Ardor3D Android Development Discussions](http://www.ardor3d.com/forums/viewforum.php?f=17)
-* [Ardor3D Mobile Summer](http://www.ardor3d.com/forums/viewforum.php?f=16)
