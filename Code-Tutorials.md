@@ -1,5 +1,4 @@
-1. [HelloJBullet](http://ardor3d.com/forums/viewtopic.php?f=9&t=76) - A simple JBullet tutorial in Ardor3D.
-1. [Ardor3D Pinball](Ardor3D Pinball) - Tutorial series showing, in steps, how to make a simple game with Ardor3D.
-1. [HelloNasaWorldWind](HelloNasaWorldWind) - A first effort for integration of Ardor3D and NASA WorldWind (needs JOGL).
-1. [Instancing Tutorial](Instancing Tutorial) - Short tutorial how to use instancing in Ardor3D.
+1. [[Ardor3D Pinball]] - Tutorial series showing, in steps, how to make a simple game with Ardor3D.
+1. [[HelloNasaWorldWind]] - A first effort for integration of Ardor3D and NASA WorldWind (needs JOGL).
+1. [[Instancing Tutorial]] - Short tutorial how to use instancing in Ardor3D.
 
