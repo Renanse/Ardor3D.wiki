@@ -4,8 +4,7 @@ This article assumes you have read and **completed the steps** in [[
 That's it! Now head over to [[Your First Steps]] and run some examples.]]  
 (If you use NetBeans you should still be able to follow. )
 
-So you have successfully checked out the absolute latest source code, using the Eclipse IDE and raw GIT?  
-Great, next open up the project called **ardor3d-examples**:
+Open up the project called **ardor3d-examples**:
 
 There are several ways in Eclipse to view your project files.  
 
