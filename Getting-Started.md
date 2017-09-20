@@ -1,5 +1,5 @@
 ## Eclipse
-* [[Getting Started with Eclipse]]
+* [[Getting Started with Eclipse and Gradle]]
 * [[Getting Started with Eclipse and Maven]]
 
 ## NetBeans
