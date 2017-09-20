@@ -15,3 +15,5 @@
 1. Press "Next" again to accept default import options.
 1. Press "Finish" to import.
 
+
+That's it! Now head over to [[Your First Steps]] and run some examples.
