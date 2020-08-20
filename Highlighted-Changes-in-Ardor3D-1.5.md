@@ -70,7 +70,7 @@ The following RenderStates should work as expected during rendering:  Blend, Wir
 
 With the move to a Shader-based modern OpenGL pipeline, there was a need to greatly improve the handling of OpenGL shaders and how data are supplied to shaders.  In Ardor3D 1.5, this is now done with the new classes: RenderMaterial, MaterialTechnique, and TechniquePass.
 
-![Ardor3D Render Material Structure](images/ardor3d_render_material.png)
+![Ardor3D Render Material Structure](https://i.imgur.com/tXYLZGO.png)
 
 ### RenderMaterial
 
