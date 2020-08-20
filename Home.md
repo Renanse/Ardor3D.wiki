@@ -2,7 +2,10 @@
 
 Ardor3D is a professionally oriented, open-source, Java-based 3D engine brought to you by [Bird Dog Games](http://www.birddoggames.com).
 
-### Where are we going today...
+[[Overview of Changes in 1.5]]
+
+
+### Links for Ardor3D 1.0
 
 1. [[Getting Started]] - How to get yourself set up to develop with Ardor3D.
 2. [[Your First Steps]] (wiki/Your-First-Steps) - A few "Hello World" Ardor3D examples.
