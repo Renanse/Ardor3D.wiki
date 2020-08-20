@@ -31,7 +31,7 @@ meshData.markBufferDirty(MeshData.KEY_VertexCoords);
 
 ## Spatial Properties
 
-Previous versions of Ardor3D allowed storing a single Object on a Spatial via `getUserData(Object)`.  Similar to MeshData’s new per-vertex properties, this user data field has been replaced with a `Map<String, Object>`.
+Previous versions of Ardor3D allowed storing a single Object on a Spatial via `getUserData(Object)`.  Similar to MeshData’s new per-vertex properties, this user data field has been replaced with a `Map<String, Object>`.  The old methods currently remain for convenience, making use of the constant Spatial.KEY_UserData, but are marked as deprecated.
 
 Properties are set on a Spatial using the `setProperty(String, Object)` method.  Properties can be retrieved from a Spatial using either `getLocalProperty(String)` or `getProperty(String)`.  The former will return only properties locally set on the given Spatial whereas the latter will use a new scene hint called PropertyMode to determine if and how it should look at parent properties in the Scene when determining how to retrieve a property value.
 
@@ -48,7 +48,7 @@ Ardor3D’s RenderState classes were originally designed to mirror the state of 
 | ------ | ------ |
 | Material | Supply material face color and shininess to an appropriate shader as a ColorSurface uniform. |
 | Shading | Turn on Flat shading via the use of the flat keyword on in/out shader variables. | 
-| Fog | Supply fog properties to the shader as uniforms. | 
+| Fog | Supply fog properties to the shader via a FogParams uniform supplier. | 
 | Clip | Supply clip planes to the shader as uniform and test fragments + discard. | 
 | FragmentProgram / VertexProgram | The old ARB assembly language style shader programs are obsolete and have no direct replacement in Ardor3D 1.5.  They will need to be rewritten in GLSL and accessed via the Material System. | 
 | GLSLShader | Use the Material System. | 
