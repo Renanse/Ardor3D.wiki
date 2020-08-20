@@ -31,7 +31,7 @@ meshData.markBufferDirty(MeshData.KEY_VertexCoords);
 
 ## Spatial Properties
 
-Previous versions of Ardor3D allowed storing a single Object on a Spatial via `getUserData(Object)`.  Similar to MeshData’s new per-vertex properties, this user data field has been replaced with a `Map<String, Object>`.  The old methods currently remain for convenience, making use of the constant Spatial.KEY_UserData, but are marked as deprecated.
+Previous versions of Ardor3D allowed storing a single Object on a Spatial via `getUserData(Object)`.  Similar to MeshData’s new per-vertex properties, this user data field has been replaced with a `Map<String, Object>`.
 
 Properties are set on a Spatial using the `setProperty(String, Object)` method.  Properties can be retrieved from a Spatial using either `getLocalProperty(String)` or `getProperty(String)`.  The former will return only properties locally set on the given Spatial whereas the latter will use a new scene hint called PropertyMode to determine if and how it should look at parent properties in the Scene when determining how to retrieve a property value.
 
