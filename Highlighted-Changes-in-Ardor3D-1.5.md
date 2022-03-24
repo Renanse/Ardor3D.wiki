@@ -52,6 +52,7 @@ Ardor3D’s RenderState classes were originally designed to mirror the state of 
 | Clip | Supply clip planes to the shader as uniform and test fragments + discard. | 
 | FragmentProgram / VertexProgram | The old ARB assembly language style shader programs are obsolete and have no direct replacement in Ardor3D 1.5.  They will need to be rewritten in GLSL and accessed via the Material System. | 
 | GLSLShader | Use the Material System. | 
+| Light | Lights are now Spatial objects and can be added directly to the scene.  Other Spatials in the scene can be marked as capable of receiving light via the SpatialProperty "_receiveLight". (See convenience method `LightProperties.setLightReceiver(boolean)`.)  By default, this is true unless specifically set to false. The flag indicates to the engine that it should spend time determining which lights would have the most effect on a given Spatial.  Note that the material for a mesh must also integrate light data for the lighting to have any effect during rendering. | 
 
 
 ### State Changes
@@ -59,7 +60,6 @@ Ardor3D’s RenderState classes were originally designed to mirror the state of 
 | State | Notes |
 | ------ | ------ |
 | Texture | 1. Adding a texture to the TextureState will no longer automatically make use of it - this depends on the Material used and how it accesses Textures.<br>2. Textures no longer have `EnvironmentalMapMode`, `ApplyMode`, or any fields related to `ApplyMode` - these types of operations should be done by the shader itself.<br>3. Textures no longer have a `TextureMatrix`. Use uniform values to supply desired matrices to the Material.<br>4. "Disabling" the Texture state does not automatically remove texturing - instead, it means the associated Texture(s) will not be sent to the card. This could result in bleeding of other Textures in the scene or other unexpected behavior if the current Material and Shader do not take this into account. |
-| Light | 1. Light information does not automatically get used during rendering, instead this state provides a way to collect and track lights.  The light information must be explicitly exposed to and used by the shader via uniform data.<br>2. Lights implement the IUniformSupplier interface, so one way to send lighting information via Uniform is to use a Ardor3dState source, value of Light and typed as UniformSupplier.  See Uniform section below. |
 
 
 ### No Changes
@@ -194,6 +194,11 @@ The following keys are available in each mapping node:
 | location | Integer: The specific vertex shader stage input location to map to, regardless of the variable name used in the shader.  If this is specified, shaderKey should not be.  The vertex shader should have a matching layout (location=X) where X is the same integer supplied here in the yaml. |
 | meshKey | String: The key used to pull the desired AbstractDataBuffer from our MeshData.  Defaults to any value supplied to key (above) if not supplied. |
 | shaderKey | String: The variable name to match to in the vertex shader.  Ignored if location is supplied. |
+| span | Integer: Number of tuples that combine to form a single attribute. Default is 1. |
+| stride | Integer: Specifies the offset between consecutive generic vertex attributes. This value will be converted to bytes by the engine. If stride is 0, the generic vertex attributes are understood to be tightly packed in the array. See also [glVertexAttribPointer](https://www.khronos.org/registry/OpenGL-Refpages/gl4/html/glVertexAttribPointer.xhtml). Default is 0. |
+| offset | Integer: Specifies the offset into the buffer, in tuples, to find the first value for this attribute. This value will be converted to bytes by the engine. Default is 0. |
+| divisor | Integer: Used when drawing multiple instances of a mesh in a single draw call.  See also [glVertexAttribDivisor](https://www.khronos.org/registry/OpenGL-Refpages/gl4/html/glVertexAttribDivisor.xhtml). Default is 0. |
+| normalized | Boolean: Specifies whether fixed-point data values should be normalized (true) or converted directly as fixed-point values (false). See also [glVertexAttribPointer](https://www.khronos.org/registry/OpenGL-Refpages/gl4/html/glVertexAttribPointer.xhtml). Default is false. |
 
 
 ###### Examples
@@ -248,7 +253,7 @@ The following keys are available in each mapping node:
     <td>type</td>
     <td>Enum: The data type of the uniform.  Defaults to `Int1`
 
-One of: `Float1`, `Float2`, `Float3`, `Float4`, `Int1`, `Int2`, `Int3`, `Int4`, `UInt1`, `UInt2`, `UInt3`, `UInt4`, `Double1`, `Double2`, `Double3`, `Double4`, `Matrix2x2`, `Matrix2x3`, `Matrix2x4`, `Matrix2x2D`, `Matrix2x3D`, `Matrix2x4D, `Matrix3x2`, `Matrix3x3`, `Matrix3x4`, `Matrix3x2D`, `Matrix3x3D`, `Matrix3x4D`, `Matrix4x2`, `Matrix4x3`, `Matrix4x4`, `Matrix4x2D`, `Matrix4x3D`, `Matrix4x4D`, `UniformSupplier`</td>
+One of: `Float1`, `Float2`, `Float3`, `Float4`, `Int1`, `Int2`, `Int3`, `Int4`, `UInt1`, `UInt2`, `UInt3`, `UInt4`, `Double1`, `Double2`, `Double3`, `Double4`, `Matrix2x2`, `Matrix2x3`, `Matrix2x4`, `Matrix2x2D`, `Matrix2x3D`, `Matrix2x4D`, `Matrix3x2`, `Matrix3x3`, `Matrix3x4`, `Matrix3x2D`, `Matrix3x3D`, `Matrix3x4D`, `Matrix4x2`, `Matrix4x3`, `Matrix4x4`, `Matrix4x2D`, `Matrix4x3D`, `Matrix4x4D`, `UniformSupplier`</td>
   </tr>
   <tr>
     <td>source</td>
@@ -261,7 +266,7 @@ One of:
       <tr><td>RendererMatrix</td><td>A Matrix4x4 value calculated by Ardor3D.  Which matrix to send is specified by the value key in this yaml node as an Enum value - one of: `Model`, `View`, `Projection`, `Normal`</td></tr>
       <tr><td>Ardor3dState</td><td>A value held by current state tracking in Ardor3D. Which value to send is specified by the value key in this yaml node as an Enum value - one of: `MeshDefaultColorRGBA`, `MeshDefaultColorRGB`, `CurrentCameraLocation`, `Light`</td></tr>
       <tr><td>Function</td><td>A user supplied function of type `BiFunction<Mesh, Object, Object>` - *not currently available via yaml.*</td></tr>
-      <tr><td>Supplier</td><td>A user supplied supplier of type `Supplier<Object>` - *not currently available via yaml.*</td></tr>
+      <tr><td>Supplier</td><td>A user supplied supplier of type `Supplier<Object>` - *not currently available directly via yaml.*  This source is often used under the covers by uniforms of type UniformSupplier.</td></tr>
     </table>
 
 </td>
@@ -272,11 +277,11 @@ One of:
   </tr>
   <tr>
     <td>extra</td>
-    <td>Some combinations of source and value require an additional parameter.  For example, Ardor3dState + LightSpecular needs to know the index of the light in question.  Extra is used to provide this information.</td>
+    <td>Some combinations of source and value require an additional parameter.  For example, Ardor3dState + Light needs to know the index of the light in question.  Extra is used to provide this information.</td>
   </tr>
   <tr>
     <td>defaultValue</td>
-    <td>The numeric value to use if a particular data source does not exist to read from.  For example, if a SpatialProperty is missing or a Light property is read from a non-existent light.</td>
+    <td>The numeric value to use if a particular data source does not exist to read from - for example, if a SpatialProperty is missing.</td>
   </tr>
 </table>
 
@@ -533,80 +538,27 @@ List of current available built in values:
   extra: com.ardor3d.renderer.material.fog.FogParams</pre></td>
   </tr>
   <tr>
-    <td>lights1</td>
+    <td>lights</td>
     <td><pre lang="yaml">
 - 
-  shaderKey: light[0]
+  shaderKey: lightProps
   type: UniformSupplier
   source: Ardor3dState
-  value: Light
-  extra: 0</pre></td>
+  value: LightProperties</pre></td>
   </tr>
   <tr>
-    <td>lights2</td>
+    <td>alphaTest</td>
     <td><pre lang="yaml">
 - 
-  shaderKey: light[0]
-  type: UniformSupplier
-  source: Ardor3dState
-  value: Light
-  extra: 0
+  shaderKey: alphaTestType
+  type: Int1
+  source: SpatialProperty
+  defaultValue: 7
 - 
-  shaderKey: light[1]
-  type: UniformSupplier
-  source: Ardor3dState
-  value: Light
-  extra: 1</pre></td>
-  </tr>
-  <tr>
-    <td>lights3</td>
-    <td><pre lang="yaml">
-- 
-  shaderKey: light[0]
-  type: UniformSupplier
-  source: Ardor3dState
-  value: Light
-  extra: 0
-- 
-  shaderKey: light[1]
-  type: UniformSupplier
-  source: Ardor3dState
-  value: Light
-  extra: 1
-- 
-  shaderKey: light[2]
-  type: UniformSupplier
-  source: Ardor3dState
-  value: Light
-  extra: 2</pre></td>
-  </tr>
-  <tr>
-    <td>lights4</td>
-    <td><pre lang="yaml">
-- 
-  shaderKey: light[0]
-  type: UniformSupplier
-  source: Ardor3dState
-  value: Light
-  extra: 0
-- 
-  shaderKey: light[1]
-  type: UniformSupplier
-  source: Ardor3dState
-  value: Light
-  extra: 1
-- 
-  shaderKey: light[2]
-  type: UniformSupplier
-  source: Ardor3dState
-  value: Light
-  extra: 2
-- 
-  shaderKey: light[3]
-  type: UniformSupplier
-  source: Ardor3dState
-  value: Light
-  extra: 3</pre></td>
+  shaderKey: alphaReference
+  type: Float1
+  source: SpatialProperty
+  defaultValue: 0</pre></td>
   </tr>
 </table>
 
@@ -678,7 +630,7 @@ techniques:
           - key: normal
 
         uniforms: 
-          - builtIn: [model, view, projection, normalMat, cameraLoc, defaultColor, lights4]
+          - builtIn: [model, view, projection, normalMat, cameraLoc, defaultColor, lights, alphaTest]
           - 
             shaderKey: surface
             type: UniformSupplier
@@ -687,9 +639,9 @@ techniques:
             
         shaders: 
           Vertex: 
-            source: phong/untextured/default_color.vert
+            source: phong/phong.vert
           Fragment:
-            source: phong/untextured/phong_untextured.frag
+            source: phong/phong_modulate.frag
 ```
 
 
@@ -764,38 +716,16 @@ MaterialManager provides the method inflateShaderImports(String) to properly inf
 Example
 
 ```glsl
-#version 330 core
+#version 400 core
 
-@import include/surface.glsl
+@import include/alpha_test.glsl
 @import include/phong_lighting.glsl
 
-#ifndef NR_LIGHTS
-#define NR_LIGHTS 4
+#ifdef USE_FOG
+@import include/fog.glsl
 #endif
 
-#ifndef USE_BLINN_PHONG
-#define USE_BLINN_PHONG true
-#endif
-
-out vec4 FragColor;
-
-in vec4 DiffuseColor;
-in vec3 WorldPos;
-in vec3 Normal;
-
-uniform Light light[NR_LIGHTS];
-uniform vec3 cameraLoc;
-uniform ColorSurface surface;
-
-void main()
-{
-    vec3 V = normalize(cameraLoc - WorldPos);
-    vec3 lighting = vec3(0);
-    for(int i = 0; i < NR_LIGHTS; i++)
-    	lighting += calcLighting(light[i], WorldPos, Normal, V, surface, USE_BLINN_PHONG);
-    	
-    FragColor = DiffuseColor * vec4(lighting, 1.0);
-}
+...
 ```
 
 
@@ -835,7 +765,11 @@ The LWJGL2 based renderer has been replaced with an LWJGL3 renderer under the su
 * A headless version of the above.
 * A GLFW based implementation of Ardor3D’s `KeyboardWrapper`, `MouseWrapper`, and `MouseManager`.
 * An LWJGL3 based implementation of Ardor3D’s `Renderer` and `TextureRenderer`.
-* An java.awt.Canvas based Lwjgl canvas.
+
+Additional Canvas Types:
+
+* A `java.awt.Canvas` based Lwjgl canvas is found in subproject ardor3d-lwjgl3-awt.
+* An SWT based Lwjgl canvas is found in subproject ardor3d-lwjgl3-swt.
 
 Intended future support here includes:
 
